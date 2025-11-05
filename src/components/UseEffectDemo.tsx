@@ -10,10 +10,11 @@ import {
   Box,
   Chip,
   Divider,
+  Paper,
 } from "@mui/material";
 
 export default function UseEffectDemo() {
-  console.log("🔄 Render");
+  console.log("🔄 Parent Render");
 
   const [count, setCount] = useState(0);
   const [message, setMessage] = useState("");
@@ -54,8 +55,8 @@ export default function UseEffectDemo() {
             useEffect Lifecycle Demo
           </Typography>
           <Typography variant="body2" color="text.secondary" paragraph>
-            Open the browser console to see when each useEffect runs. Click the
-            buttons and watch the console logs.
+            Open the browser console to see when each useEffect runs. Click the buttons and watch
+            the console logs.
           </Typography>
 
           <Stack spacing={3}>
@@ -65,12 +66,8 @@ export default function UseEffectDemo() {
                 Count: <strong>{count}</strong>
               </Typography>
               <ButtonGroup variant="contained">
-                <Button onClick={() => setCount((c) => c + 1)}>
-                  Increment
-                </Button>
-                <Button onClick={() => setCount((c) => c - 1)}>
-                  Decrement
-                </Button>
+                <Button onClick={() => setCount((c) => c + 1)}>Increment</Button>
+                <Button onClick={() => setCount((c) => c - 1)}>Decrement</Button>
               </ButtonGroup>
             </Box>
 
@@ -110,11 +107,34 @@ export default function UseEffectDemo() {
                   sx={{ mb: 0.5 }}
                 />
                 <Typography variant="body2" color="text.secondary">
-                  <strong>Runs when count changes:</strong> Browser tab title =
-                  "Count: {count}"
+                  <strong>Runs when count changes:</strong> Browser tab title = "Count: {count}"
                 </Typography>
               </Box>
             </Stack>
+            {/* Key Takeaways */}
+            <Paper elevation={3} sx={{ p: 3, bgcolor: "#e3f2fd" }}>
+              <Stack spacing={1}>
+                <Typography variant="body2">
+                  • <strong>Empty dependency array []</strong> runs the effect only once after the
+                  initial mount
+                </Typography>
+                <Typography variant="body2">
+                  • <strong>No dependency array</strong> runs the effect after every render (usually
+                  avoid this!)
+                </Typography>
+                <Typography variant="body2">
+                  • <strong>Specific dependencies [count]</strong> runs the effect only when those
+                  values change
+                </Typography>
+                <Typography variant="body2">
+                  • <strong>Cleanup functions</strong> run before the next effect and on unmount
+                </Typography>
+                <Typography variant="body2">
+                  • <strong>Common use cases:</strong> API calls, subscriptions, DOM manipulation,
+                  timers
+                </Typography>
+              </Stack>
+            </Paper>
           </Stack>
         </CardContent>
       </Card>

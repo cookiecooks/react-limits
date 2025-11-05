@@ -1,4 +1,4 @@
-import React from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
   Container,
   Card,
@@ -52,9 +52,13 @@ function Stats({
 
 // 1️⃣ No optimization
 function NoOptimization({ num }: { num: number }) {
-  const renderCount = React.useRef(0);
-  const computeCount = React.useRef(0);
-  renderCount.current += 1;
+  const renderCount = useRef(0);
+  const computeCount = useRef(0);
+
+  useEffect(() => {
+    renderCount.current += 1;
+  });
+
   console.log("❌ NoOptimization: rendering");
   computeCount.current += 1;
   const result = expensiveCalculation(num);
@@ -69,10 +73,14 @@ function NoOptimization({ num }: { num: number }) {
 }
 
 // 2️⃣ Only React.memo
-const OnlyReactMemo = React.memo(({ num }: { num: number }) => {
-  const renderCount = React.useRef(0);
-  const computeCount = React.useRef(0);
-  renderCount.current += 1;
+const OnlyReactMemo = memo(({ num }: { num: number }) => {
+  const renderCount = useRef(0);
+  const computeCount = useRef(0);
+
+  useEffect(() => {
+    renderCount.current += 1;
+  });
+
   console.log("⚠️ OnlyReactMemo: rendering");
   computeCount.current += 1;
   const result = expensiveCalculation(num);
@@ -88,11 +96,15 @@ const OnlyReactMemo = React.memo(({ num }: { num: number }) => {
 
 // 3️⃣ Only useMemo
 function OnlyUseMemo({ num }: { num: number }) {
-  const renderCount = React.useRef(0);
-  const computeCount = React.useRef(0);
-  renderCount.current += 1;
+  const renderCount = useRef(0);
+  const computeCount = useRef(0);
+
+  useEffect(() => {
+    renderCount.current += 1;
+  });
+
   console.log("⚠️ OnlyUseMemo: rendering");
-  const result = React.useMemo(() => {
+  const result = useMemo(() => {
     computeCount.current += 1;
     return expensiveCalculation(num);
   }, [num]);
@@ -107,12 +119,16 @@ function OnlyUseMemo({ num }: { num: number }) {
 }
 
 // 4️⃣ Both optimizations
-const BothOptimizations = React.memo(({ num }: { num: number }) => {
-  const renderCount = React.useRef(0);
-  const computeCount = React.useRef(0);
-  renderCount.current += 1;
+const BothOptimizations = memo(({ num }: { num: number }) => {
+  const renderCount = useRef(0);
+  const computeCount = useRef(0);
+
+  useEffect(() => {
+    renderCount.current += 1;
+  });
+
   console.log("✅ BothOptimizations: rendering");
-  const result = React.useMemo(() => {
+  const result = useMemo(() => {
     computeCount.current += 1;
     return expensiveCalculation(num);
   }, [num]);
@@ -126,9 +142,9 @@ const BothOptimizations = React.memo(({ num }: { num: number }) => {
   );
 });
 
-export default function UseMemoDemo(): React.ReactElement {
-  const [num, setNum] = React.useState(10);
-  const [unrelatedState, setUnrelatedState] = React.useState(0);
+export default function UseMemoDemo() {
+  const [num, setNum] = useState(10);
+  const [unrelatedState, setUnrelatedState] = useState(0);
 
   return (
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
@@ -144,11 +160,7 @@ export default function UseMemoDemo(): React.ReactElement {
                 <strong>Test Controls:</strong>
               </Typography>
               <Stack direction="row" spacing={2} flexWrap="wrap">
-                <Button
-                  variant="contained"
-                  onClick={() => setNum((x) => x + 1)}
-                  size="large"
-                >
+                <Button variant="contained" onClick={() => setNum((x) => x + 1)} size="large">
                   Change Number ({num})
                 </Button>
                 <Button
@@ -160,15 +172,9 @@ export default function UseMemoDemo(): React.ReactElement {
                   Unrelated Re-render ({unrelatedState})
                 </Button>
               </Stack>
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                display="block"
-                sx={{ mt: 1 }}
-              >
-                First button changes the number (should recompute). Second
-                button triggers parent re-render (should NOT recompute if
-                optimized).
+              <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
+                First button changes the number (should recompute). Second button triggers parent
+                re-render (should NOT recompute if optimized).
               </Typography>
             </Box>
 
@@ -202,12 +208,7 @@ export default function UseMemoDemo(): React.ReactElement {
                 <Typography variant="subtitle1" fontWeight="bold" gutterBottom>
                   {title}
                 </Typography>
-                <Typography
-                  variant="caption"
-                  display="block"
-                  mb={2}
-                  color="text.secondary"
-                >
+                <Typography variant="caption" display="block" mb={2} color="text.secondary">
                   {desc}
                 </Typography>
                 <Component num={num} />
@@ -216,25 +217,20 @@ export default function UseMemoDemo(): React.ReactElement {
 
             {/* Key Takeaways */}
             <Paper elevation={3} sx={{ p: 3, bgcolor: "#e3f2fd" }}>
-              <Typography variant="h6" gutterBottom>
-                📚 Key Takeaways
-              </Typography>
               <Stack spacing={1}>
                 <Typography variant="body2">
-                  • <strong>React.memo</strong> prevents the component from
-                  re-rendering when parent re-renders
+                  • <strong>React.memo</strong> prevents the component from re-rendering when parent
+                  re-renders
                 </Typography>
                 <Typography variant="body2">
-                  • <strong>useMemo</strong> caches expensive calculations
-                  inside a component
+                  • <strong>useMemo</strong> caches expensive calculations inside a component
                 </Typography>
                 <Typography variant="body2">
-                  • <strong>They solve different problems:</strong> Re-rendering
-                  vs. Recomputation
+                  • <strong>They solve different problems:</strong> Re-rendering vs. Recomputation
                 </Typography>
                 <Typography variant="body2">
-                  • <strong>Use both</strong> when you have expensive
-                  calculations in a child component
+                  • <strong>Use both</strong> when you have expensive calculations in a child
+                  component
                 </Typography>
               </Stack>
             </Paper>

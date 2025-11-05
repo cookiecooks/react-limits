@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Card, CardContent, Typography, Button, Stack } from "@mui/material";
+import { Card, CardContent, Typography, Button, Stack, Paper } from "@mui/material";
 
 export default function StateRefBasicDemo() {
   console.log("🔄 StateRefBasicDemo render");
@@ -32,17 +32,34 @@ export default function StateRefBasicDemo() {
           </Stack>
 
           <Stack direction="row" spacing={2}>
-            <Button
-              variant="contained"
-              onClick={() => setCount(count + 1)}
-              fullWidth
-            >
+            <Button variant="contained" onClick={() => setCount(count + 1)} fullWidth>
               Increment State
             </Button>
             <Button variant="contained" onClick={incrementRef} fullWidth>
               Increment Ref
             </Button>
           </Stack>
+
+          {/* Key Takeaways */}
+          <Paper elevation={3} sx={{ p: 3, bgcolor: "#e3f2fd" }}>
+            <Stack spacing={1}>
+              <Typography variant="body2">
+                • <strong>useState</strong> triggers re-renders when updated, causing UI to reflect
+                the new value
+              </Typography>
+              <Typography variant="body2">
+                • <strong>useRef</strong> does NOT trigger re-renders when changed, value persists
+                across renders
+              </Typography>
+              <Typography variant="body2">
+                • <strong>Use useState</strong> for data that affects what you see on screen
+              </Typography>
+              <Typography variant="body2">
+                • <strong>Use useRef</strong> for values that need to persist but don't affect
+                rendering (DOM refs, timers, previous values)
+              </Typography>
+            </Stack>
+          </Paper>
         </Stack>
       </CardContent>
     </Card>

@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
   Container,
   Card,
@@ -13,8 +13,11 @@ import {
 
 // 1️⃣ BASELINE: Regular component WITHOUT React.memo
 function ChildWithoutMemo({ name }: { name: string }) {
-  const renderCount = React.useRef(0);
-  renderCount.current += 1;
+  const renderCount = useRef(0);
+
+  useEffect(() => {
+    renderCount.current += 1;
+  });
 
   console.log("❌ ChildWithoutMemo rendered");
   return (
@@ -31,13 +34,12 @@ function ChildWithoutMemo({ name }: { name: string }) {
 }
 
 // 2️⃣ WITH React.memo + Primitive Prop (string)
-const ChildWithMemoPrimitive = React.memo(function ChildWithMemoPrimitive({
-  name,
-}: {
-  name: string;
-}) {
-  const renderCount = React.useRef(0);
-  renderCount.current += 1;
+const ChildWithMemoPrimitive = memo(function ChildWithMemoPrimitive({ name }: { name: string }) {
+  const renderCount = useRef(0);
+
+  useEffect(() => {
+    renderCount.current += 1;
+  });
 
   console.log("✅ ChildWithMemoPrimitive rendered");
   return (
@@ -54,49 +56,59 @@ const ChildWithMemoPrimitive = React.memo(function ChildWithMemoPrimitive({
 });
 
 // 3️⃣ WITH React.memo + Object Prop (but object created inline - BROKEN)
-const ChildWithMemoObjectInline = React.memo(
-  function ChildWithMemoObjectInline({ info }: { info: { name: string } }) {
-    const renderCount = React.useRef(0);
-    renderCount.current += 1;
+const ChildWithMemoObjectInline = memo(function ChildWithMemoObjectInline({
+  info,
+}: {
+  info: { name: string };
+}) {
+  const renderCount = useRef(0);
 
-    console.log("⚠️ ChildWithMemoObjectInline rendered");
-    return (
-      <Box>
-        <Typography variant="body1">Hello, {info.name}</Typography>
-        <Chip
-          label={`Rendered: ${renderCount.current} times`}
-          size="small"
-          color="warning"
-          sx={{ mt: 1 }}
-        />
-      </Box>
-    );
-  }
-);
+  useEffect(() => {
+    renderCount.current += 1;
+  });
+
+  console.log("⚠️ ChildWithMemoObjectInline rendered");
+  return (
+    <Box>
+      <Typography variant="body1">Hello, {info.name}</Typography>
+      <Chip
+        label={`Rendered: ${renderCount.current} times`}
+        size="small"
+        color="warning"
+        sx={{ mt: 1 }}
+      />
+    </Box>
+  );
+});
 
 // 4️⃣ WITH React.memo + Memoized Object Prop (FIXED)
-const ChildWithMemoObjectMemoized = React.memo(
-  function ChildWithMemoObjectMemoized({ info }: { info: { name: string } }) {
-    const renderCount = React.useRef(0);
-    renderCount.current += 1;
+const ChildWithMemoObjectMemoized = memo(function ChildWithMemoObjectMemoized({
+  info,
+}: {
+  info: { name: string };
+}) {
+  const renderCount = useRef(0);
 
-    console.log("✅ ChildWithMemoObjectMemoized rendered");
-    return (
-      <Box>
-        <Typography variant="body1">Hello, {info.name}</Typography>
-        <Chip
-          label={`Rendered: ${renderCount.current} times`}
-          size="small"
-          color="success"
-          sx={{ mt: 1 }}
-        />
-      </Box>
-    );
-  }
-);
+  useEffect(() => {
+    renderCount.current += 1;
+  });
+
+  console.log("✅ ChildWithMemoObjectMemoized rendered");
+  return (
+    <Box>
+      <Typography variant="body1">Hello, {info.name}</Typography>
+      <Chip
+        label={`Rendered: ${renderCount.current} times`}
+        size="small"
+        color="success"
+        sx={{ mt: 1 }}
+      />
+    </Box>
+  );
+});
 
 export default function MemoDemo() {
-  const [count, setCount] = React.useState(0);
+  const [count, setCount] = useState(0);
 
   // ❌ BAD: Object created on every render - new reference each time!
   const inlineObject = { name: "Bob" };
@@ -118,11 +130,7 @@ export default function MemoDemo() {
               </Typography>
             </Box>
 
-            <Button
-              variant="contained"
-              onClick={() => setCount((c) => c + 1)}
-              size="large"
-            >
+            <Button variant="contained" onClick={() => setCount((c) => c + 1)} size="large">
               Increment Count (Re-render Parent)
             </Button>
 
@@ -131,14 +139,8 @@ export default function MemoDemo() {
               <Typography variant="subtitle1" fontWeight="bold" gutterBottom>
                 1️⃣ WITHOUT React.memo
               </Typography>
-              <Typography
-                variant="caption"
-                display="block"
-                mb={2}
-                color="text.secondary"
-              >
-                ❌ Re-renders every time parent re-renders (even though props
-                don't change)
+              <Typography variant="caption" display="block" mb={2} color="text.secondary">
+                ❌ Re-renders every time parent re-renders (even though props don't change)
               </Typography>
               <ChildWithoutMemo name="Alice" />
             </Paper>
@@ -148,12 +150,7 @@ export default function MemoDemo() {
               <Typography variant="subtitle1" fontWeight="bold" gutterBottom>
                 2️⃣ WITH React.memo + String Prop
               </Typography>
-              <Typography
-                variant="caption"
-                display="block"
-                mb={2}
-                color="text.secondary"
-              >
+              <Typography variant="caption" display="block" mb={2} color="text.secondary">
                 ✅ Won't re-render! String "Alice" is the same value every time
               </Typography>
               <ChildWithMemoPrimitive name="Alice" />
@@ -164,14 +161,9 @@ export default function MemoDemo() {
               <Typography variant="subtitle1" fontWeight="bold" gutterBottom>
                 3️⃣ WITH React.memo + Inline Object Prop
               </Typography>
-              <Typography
-                variant="caption"
-                display="block"
-                mb={2}
-                color="text.secondary"
-              >
-                ⚠️ Still re-renders! The object is created inside the component,
-                so it's a NEW reference every render
+              <Typography variant="caption" display="block" mb={2} color="text.secondary">
+                ⚠️ Still re-renders! The object is created inside the component, so it's a NEW
+                reference every render
               </Typography>
               <Typography
                 variant="caption"
@@ -190,14 +182,8 @@ export default function MemoDemo() {
               <Typography variant="subtitle1" fontWeight="bold" gutterBottom>
                 4️⃣ WITH React.memo + useMemo Object Prop
               </Typography>
-              <Typography
-                variant="caption"
-                display="block"
-                mb={2}
-                color="text.secondary"
-              >
-                ✅ Won't re-render! useMemo keeps the same object reference
-                across renders
+              <Typography variant="caption" display="block" mb={2} color="text.secondary">
+                ✅ Won't re-render! useMemo keeps the same object reference across renders
               </Typography>
               <Typography
                 variant="caption"
@@ -213,25 +199,22 @@ export default function MemoDemo() {
 
             {/* Key Takeaways */}
             <Paper elevation={3} sx={{ p: 3, bgcolor: "#e3f2fd" }}>
-              <Typography variant="h6" gutterBottom>
-                📚 Key Takeaways
-              </Typography>
               <Stack spacing={1}>
                 <Typography variant="body2">
-                  • <strong>React.memo</strong> prevents re-renders by comparing
-                  props with shallow equality
+                  • <strong>React.memo</strong> prevents re-renders by comparing props with shallow
+                  equality
                 </Typography>
                 <Typography variant="body2">
-                  • <strong>Primitive values</strong> (string, number, boolean)
-                  work great with React.memo
+                  • <strong>Primitive values</strong> (string, number, boolean) work great with
+                  React.memo
                 </Typography>
                 <Typography variant="body2">
-                  • <strong>Objects/Arrays</strong> need stable references - use
-                  useMemo or move outside component
+                  • <strong>Objects/Arrays</strong> need stable references - use useMemo or move
+                  outside component
                 </Typography>
                 <Typography variant="body2">
-                  • <strong>Without React.memo</strong>, components re-render
-                  whenever parent re-renders
+                  • <strong>Without React.memo</strong>, components re-render whenever parent
+                  re-renders
                 </Typography>
               </Stack>
             </Paper>

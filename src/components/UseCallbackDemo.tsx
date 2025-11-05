@@ -1,4 +1,4 @@
-import React from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import {
   Container,
   Card,
@@ -28,8 +28,12 @@ function Stats({
 
 // 1️⃣ No React.memo - child ALWAYS re-renders
 function ChildNoMemo() {
-  const renderCount = React.useRef(0);
-  renderCount.current += 1;
+  const renderCount = useRef(0);
+
+  useEffect(() => {
+    renderCount.current += 1;
+  });
+
   console.log("❌ ChildNoMemo rendered");
   return (
     <Paper elevation={1} sx={{ p: 2, bgcolor: "#ffebee" }}>
@@ -45,31 +49,36 @@ function ChildNoMemo() {
 }
 
 // 2️⃣ React.memo but NEW function each time - still re-renders!
-const ChildWithMemoButNewFunction = React.memo(
-  ({ onAction }: { onAction: () => void }) => {
-    const renderCount = React.useRef(0);
+const ChildWithMemoButNewFunction = memo(({ onAction }: { onAction: () => void }) => {
+  const renderCount = useRef(0);
+
+  useEffect(() => {
     renderCount.current += 1;
-    console.log("⚠️ ChildWithMemoButNewFunction rendered");
-    void onAction;
-    return (
-      <Paper elevation={1} sx={{ p: 2, bgcolor: "#fff3e0" }}>
-        <Typography variant="subtitle1" fontWeight="bold">
-          2️⃣ React.memo + New Function Each Render
-        </Typography>
-        <Typography variant="caption">
-          ⚠️ React.memo compares props by reference. New function = new
-          reference = child re-renders!
-        </Typography>
-        <Stats renderCount={renderCount.current} color="warning" />
-      </Paper>
-    );
-  }
-);
+  });
+
+  console.log("⚠️ ChildWithMemoButNewFunction rendered");
+  void onAction;
+  return (
+    <Paper elevation={1} sx={{ p: 2, bgcolor: "#fff3e0" }}>
+      <Typography variant="subtitle1" fontWeight="bold">
+        2️⃣ React.memo + New Function Each Render
+      </Typography>
+      <Typography variant="caption">
+        ⚠️ React.memo compares props by reference. New function = new reference = child re-renders!
+      </Typography>
+      <Stats renderCount={renderCount.current} color="warning" />
+    </Paper>
+  );
+});
 
 // 3️⃣ React.memo WITH useCallback - optimized!
-const ChildOptimized = React.memo(({ onAction }: { onAction: () => void }) => {
-  const renderCount = React.useRef(0);
-  renderCount.current += 1;
+const ChildOptimized = memo(({ onAction }: { onAction: () => void }) => {
+  const renderCount = useRef(0);
+
+  useEffect(() => {
+    renderCount.current += 1;
+  });
+
   console.log("✅ ChildOptimized rendered");
   void onAction;
   return (
@@ -78,16 +87,16 @@ const ChildOptimized = React.memo(({ onAction }: { onAction: () => void }) => {
         3️⃣ React.memo + useCallback (Optimized)
       </Typography>
       <Typography variant="caption">
-        ✅ useCallback returns same function reference. React.memo sees no prop
-        change = child doesn't re-render!
+        ✅ useCallback returns same function reference. React.memo sees no prop change = child
+        doesn't re-render!
       </Typography>
       <Stats renderCount={renderCount.current} color="success" />
     </Paper>
   );
 });
 
-export default function UseCallbackDemo(): React.ReactElement {
-  const [unrelatedState, setUnrelatedState] = React.useState(0);
+export default function UseCallbackDemo() {
+  const [unrelatedState, setUnrelatedState] = useState(0);
   console.log("### Parent rendered");
 
   // ❌ New function created every render
@@ -96,7 +105,7 @@ export default function UseCallbackDemo(): React.ReactElement {
   };
 
   // ✅ Same function reference every render
-  const handleActionMemoized = React.useCallback(() => {
+  const handleActionMemoized = useCallback(() => {
     console.log("Memoized action triggered");
   }, []);
 
@@ -110,10 +119,7 @@ export default function UseCallbackDemo(): React.ReactElement {
 
           <Stack spacing={3}>
             <Box>
-              <Button
-                variant="contained"
-                onClick={() => setUnrelatedState((x) => x + 1)}
-              >
+              <Button variant="contained" onClick={() => setUnrelatedState((x) => x + 1)}>
                 Trigger Parent Re-render ({unrelatedState})
               </Button>
             </Box>
@@ -125,20 +131,17 @@ export default function UseCallbackDemo(): React.ReactElement {
             <Paper elevation={3} sx={{ p: 3, bgcolor: "#e3f2fd" }}>
               <Stack spacing={1}>
                 <Typography variant="body2">
-                  • <strong>Functions are recreated</strong> on every render by
-                  default
+                  • <strong>Functions are recreated</strong> on every render by default
                 </Typography>
                 <Typography variant="body2">
-                  • <strong>React.memo</strong> compares props by reference (not
-                  by what the function does)
+                  • <strong>React.memo</strong> compares props by reference (not by what the
+                  function does)
                 </Typography>
                 <Typography variant="body2">
-                  • <strong>useCallback</strong> returns the same function
-                  reference across renders
+                  • <strong>useCallback</strong> returns the same function reference across renders
                 </Typography>
                 <Typography variant="body2">
-                  • <strong>Use both together</strong> when passing functions to
-                  memoized children
+                  • <strong>Use both together</strong> when passing functions to memoized children
                 </Typography>
               </Stack>
             </Paper>
